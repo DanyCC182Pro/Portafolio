@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GitHub Bio — Matemático Programador</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --void: #000005;
+    --abyss: #05020f;
+    --orange: #ff6a00;
+    --amber: #ffb347;
+    --lava: #ff3a00;
+    --glow: #ff8c42;
+    --white-cold: #e8e0ff;
+    --horizon: #1a0a2e;
+    --deep: #0d0019;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    color: var(--white-cold);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ══════════════════ CANVAS STARS ══════════════════ */
+  #starfield {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ══════════════════ BLACK HOLE ══════════════════ */
+  .blackhole-container {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  .blackhole {
+    width: 380px;
+    height: 380px;
+    border-radius: 50%;
+    position: relative;
+    animation: bhSpin 40s linear infinite;
+  }
+
+  .blackhole::before {
+    content: '';
+    position: absolute;
+    inset: -60px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 0deg,
+      transparent 0%,
+      #ff4500 8%,
+      #ff8c00 15%,
+      #ffb300 22%,
+      #ff6a00 30%,
+      transparent 38%,
+      transparent 55%,
+      #ff3000 62%,
+      #ff7700 70%,
+      #ffaa00 78%,
+      transparent 85%
+    );
+    filter: blur(18px);
+    opacity: 0.85;
+    animation: accretion 8s linear infinite;
+  }
+
+  .blackhole::after {
+    content: '';
+    position: absolute;
+    inset: -30px;
+    border-radius: 50%;
+    background: conic-gradient(
+      from 90deg,
+      transparent 0%,
+      #ff2200 5%,
+      #ff6600 12%,
+      #ffaa00 20%,
+      transparent 28%,
+      transparent 60%,
+      #ff4400 67%,
+      #ffcc00 75%,
+      transparent 82%
+    );
+    filter: blur(8px);
+    opacity: 0.6;
+    animation: accretion 5s linear infinite reverse;
+  }
+
+  .bh-core {
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 45% 42%,
+      #1a0035 0%,
+      #0a0015 40%,
+      #000000 70%
+    );
+    box-shadow:
+      0 0 80px 40px rgba(0,0,0,0.95),
+      0 0 0 2px rgba(255,100,0,0.3),
+      inset 0 0 30px rgba(100,0,200,0.2);
+  }
+
+  .bh-lensing {
+    position: absolute;
+    inset: -100px;
+    border-radius: 50%;
+    background: radial-gradient(circle,
+      transparent 38%,
+      rgba(255,80,0,0.04) 45%,
+      rgba(255,120,0,0.08) 50%,
+      rgba(255,80,0,0.04) 55%,
+      transparent 65%
+    );
+    animation: lensing 12s ease-in-out infinite alternate;
+  }
+
+  @keyframes bhSpin { to { transform: rotate(360deg); } }
+  @keyframes accretion { to { transform: rotate(360deg); } }
+  @keyframes lensing {
+    from { transform: scale(1) rotate(0deg); opacity: 0.6; }
+    to   { transform: scale(1.08) rotate(10deg); opacity: 1; }
+  }
+
+  /* ══════════════════ CONTENT ══════════════════ */
+  .content {
+    position: relative;
+    z-index: 10;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 30px 80px;
+  }
+
+  /* ══════════════════ HEADER ══════════════════ */
+  .header {
+    text-align: center;
+    margin-bottom: 60px;
+    position: relative;
+  }
+
+  .rune-line {
+    font-family: 'Share Tech Mono', monospace;
+    color: var(--orange);
+    font-size: 0.75rem;
+    letter-spacing: 6px;
+    opacity: 0.7;
+    margin-bottom: 16px;
+    animation: flickerIn 2s ease forwards;
+  }
+
+  .main-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 5vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #ffffff 0%, var(--amber) 40%, var(--orange) 70%, var(--lava) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    filter: drop-shadow(0 0 20px rgba(255,100,0,0.5));
+    animation: titleReveal 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    opacity: 0;
+  }
+
+  .subtitle {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.9rem;
+    color: var(--amber);
+    letter-spacing: 3px;
+    margin-top: 12px;
+    opacity: 0;
+    animation: fadeUp 1s 0.8s ease forwards;
+  }
+
+  .divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--orange), transparent);
+    margin: 20px auto;
+    position: relative;
+    opacity: 0;
+    animation: fadeIn 1s 1s forwards;
+  }
+
+  .divider::before {
+    content: '◆';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--orange);
+    font-size: 0.7rem;
+    background: var(--void);
+    padding: 0 8px;
+  }
+
+  /* ══════════════════ LORE BOX ══════════════════ */
+  .lore-box {
+    background: linear-gradient(135deg,
+      rgba(26, 10, 46, 0.85) 0%,
+      rgba(13, 0, 25, 0.9) 100%
+    );
+    border: 1px solid rgba(255, 106, 0, 0.35);
+    border-left: 3px solid var(--orange);
+    padding: 24px 28px;
+    margin-bottom: 40px;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 20px) 0, 100% 20px, 100% 100%, 20px 100%, 0 calc(100% - 0px));
+    backdrop-filter: blur(10px);
+    animation: fadeUp 1s 1.2s ease both;
+    opacity: 0;
+  }
+
+  .lore-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--orange), transparent);
+  }
+
+  .lore-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--orange);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    opacity: 0.8;
+  }
+
+  .lore-text {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #ccc8e0;
+    font-weight: 300;
+  }
+
+  .lore-text strong {
+    color: var(--amber);
+    font-weight: 700;
+  }
+
+  .lore-text em {
+    color: var(--orange);
+    font-style: normal;
+    font-weight: 600;
+  }
+
+  /* ══════════════════ STATS ROW ══════════════════ */
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 40px;
+    flex-wrap: wrap;
+    animation: fadeUp 1s 1.5s ease both;
+    opacity: 0;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 160px;
+    background: rgba(10, 0, 20, 0.8);
+    border: 1px solid rgba(255,106,0,0.2);
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+    cursor: default;
+  }
+
+  .stat-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, var(--orange), transparent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+
+  .stat-card:hover {
+    border-color: var(--orange);
+    transform: translateY(-4px);
+  }
+
+  .stat-card:hover::after { transform: scaleX(1); }
+
+  .stat-icon { font-size: 1.4rem; margin-bottom: 6px; }
+
+  .stat-label {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    color: var(--orange);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .stat-value {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem;
+    color: var(--white-cold);
+    font-weight: 700;
+  }
+
+  /* ══════════════════ SKILLS ══════════════════ */
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.9rem;
+    color: var(--orange);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,106,0,0.4), transparent);
+  }
+
+  .skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 40px;
+    animation: fadeUp 1s 1.8s ease both;
+    opacity: 0;
+  }
+
+  .skill-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(8, 0, 18, 0.9);
+    border: 1px solid rgba(255,106,0,0.25);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.82rem;
+    color: #ddd;
+    position: relative;
+    overflow: hidden;
+    cursor: default;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+
+  .skill-badge::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255,106,0,0.08) 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .skill-badge:hover {
+    border-color: var(--glow);
+    color: var(--amber);
+    transform: translateY(-2px) scale(1.04);
+    box-shadow: 0 0 20px rgba(255,106,0,0.25);
+  }
+
+  .skill-badge:hover::before { opacity: 1; }
+
+  .skill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--orange);
+    box-shadow: 0 0 6px var(--orange);
+    flex-shrink: 0;
+  }
+
+  .skill-badge.tier-s { border-color: rgba(255, 60, 0, 0.5); }
+  .skill-badge.tier-s .skill-dot { background: var(--lava); box-shadow: 0 0 8px var(--lava); }
+
+  /* ══════════════════ DUNGEON QUOTE ══════════════════ */
+  .dungeon-quote {
+    background: rgba(255,106,0,0.04);
+    border: 1px solid rgba(255,106,0,0.2);
+    border-top: 2px solid var(--orange);
+    padding: 24px 28px;
+    margin-bottom: 40px;
+    position: relative;
+    animation: fadeUp 1s 2.1s ease both;
+    opacity: 0;
+  }
+
+  .dungeon-quote::before {
+    content: '「';
+    position: absolute;
+    top: -16px;
+    left: 24px;
+    font-size: 2.5rem;
+    color: var(--orange);
+    line-height: 1;
+    font-family: serif;
+    opacity: 0.7;
+  }
+
+  .quote-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 300;
+    color: #bbb8d0;
+    line-height: 1.8;
+    font-style: italic;
+  }
+
+  .quote-text strong { color: var(--amber); font-style: normal; }
+
+  .quote-author {
+    margin-top: 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--orange);
+    letter-spacing: 3px;
+    opacity: 0.8;
+  }
+
+  /* ══════════════════ CONTACT ══════════════════ */
+  .contact-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    animation: fadeUp 1s 2.4s ease both;
+    opacity: 0;
+  }
+
+  .contact-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 22px;
+    background: transparent;
+    border: 1px solid rgba(255,106,0,0.4);
+    color: var(--amber);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 2px;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,106,0,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .contact-btn:hover {
+    border-color: var(--orange);
+    color: #fff;
+    box-shadow: 0 0 25px rgba(255,106,0,0.3);
+    transform: translateY(-3px);
+  }
+
+  .contact-btn:hover::before { opacity: 1; }
+
+  /* ══════════════════ FOOTER ══════════════════ */
+  .footer {
+    text-align: center;
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 1px solid rgba(255,106,0,0.1);
+    animation: fadeUp 1s 2.6s ease both;
+    opacity: 0;
+  }
+
+  .footer-glyph {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 0.65rem;
+    letter-spacing: 6px;
+    color: rgba(255,106,0,0.4);
+    text-transform: uppercase;
+  }
+
+  .heartbeat {
+    display: inline-block;
+    color: var(--orange);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  /* ══════════════════ SCANNER LINE ══════════════════ */
+  .scanner {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,106,0,0.6) 40%,
+      rgba(255,180,60,0.9) 50%,
+      rgba(255,106,0,0.6) 60%,
+      transparent 100%
+    );
+    animation: scan 8s linear infinite;
+    z-index: 999;
+    pointer-events: none;
+  }
+
+  /* ══════════════════ CORNER DECORATIONS ══════════════════ */
+  .corner {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    z-index: 5;
+    pointer-events: none;
+    opacity: 0.5;
+  }
+  .corner-tl { top: 20px; left: 20px; border-top: 2px solid var(--orange); border-left: 2px solid var(--orange); }
+  .corner-tr { top: 20px; right: 20px; border-top: 2px solid var(--orange); border-right: 2px solid var(--orange); }
+  .corner-bl { bottom: 20px; left: 20px; border-bottom: 2px solid var(--orange); border-left: 2px solid var(--orange); }
+  .corner-br { bottom: 20px; right: 20px; border-bottom: 2px solid var(--orange); border-right: 2px solid var(--orange); }
+
+  /* ══════════════════ KEYFRAMES ══════════════════ */
+  @keyframes titleReveal {
+    from { opacity: 0; transform: translateY(30px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+  @keyframes flickerIn {
+    0%   { opacity: 0; }
+    30%  { opacity: 0.8; }
+    35%  { opacity: 0.2; }
+    40%  { opacity: 0.9; }
+    100% { opacity: 0.7; }
+  }
+  @keyframes scan {
+    0%   { top: -2px; }
+    100% { top: 100vh; }
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%       { transform: scale(1.3); opacity: 0.7; }
+  }
+
+  /* ══════════════════ RESPONSIVE ══════════════════ */
+  @media (max-width: 600px) {
+    .blackhole { width: 250px; height: 250px; }
+    .stats-row { flex-direction: column; }
+    .main-title { font-size: 1.6rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Scanner line -->
+<div class="scanner"></div>
+
+<!-- Corner decorations -->
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+
+<!-- Starfield -->
+<canvas id="starfield"></canvas>
+
+<!-- Black hole background -->
+<div class="blackhole-container">
+  <div class="blackhole">
+    <div class="bh-core"></div>
+    <div class="bh-lensing"></div>
+  </div>
+</div>
+
+<!-- Main content -->
+<div class="content">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="rune-level">CLASS: MATHEMATICIAN · PROGRAMMER · FREELANCER</div>
+    <h1 class="main-title">Descendido<br>al Abismo del Código</h1>
+    <div class="divider"></div>
+    <div class="subtitle">[ ARIFURETA — VOID PROTOCOL ACTIVE ]</div>
+  </div>
+
+  <!-- LORE BOX -->
+  <div class="lore-box">
+    <div class="lore-label">// profile.log</div>
+    <p class="lore-text">
+      Apasionado por las matemáticas y la programación. 
+Disfruto explorar ideas, resolver problemas y convertir conceptos abstractos en soluciones reales a través del código. 
+Este espacio reúne proyectos, experimentos y aprendizajes que reflejan mi interés por entender cómo funcionan las cosas y seguir creciendo constantemente en el mundo de la tecnología.
+    </p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card">
+      <div class="stat-icon">🔭</div>
+      <div class="stat-label">Rol</div>
+      <div class="stat-value">Freelancer</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📐</div>
+      <div class="stat-label">Dominio</div>
+      <div class="stat-value">Matemáticas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⚡</div>
+      <div class="stat-label">Estado</div>
+      <div class="stat-value">Activo</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🕳️</div>
+      <div class="stat-label">Nivel</div>
+      <div class="stat-value">Abyssal</div>
+    </div>
+  </div>
+
+  <!-- SKILLS -->
+  <div class="section-title">⚔ Arsenal de Habilidades</div>
+  <div class="skills-grid">
+    <div class="skill-badge tier-s"><span class="skill-dot"></span>Python</div>
+    <div class="skill-badge tier-s"><span class="skill-dot"></span>JavaScript</div>
+    <div class="skill-badge tier-s"><span class="skill-dot"></span>Java</div>
+    <div class="skill-badge tier-s"><span class="skill-dot"></span>C++</div>
+    <div class="skill-badge tier-s"><span class="skill-dot"></span>C#</div>
+    <div class="skill-badge"><span class="skill-dot"></span>React</div>
+    <div class="skill-badge"><span class="skill-dot"></span>HTML</div>
+    <div class="skill-badge"><span class="skill-dot"></span>CSS</div>
+    <div class="skill-badge"><span class="skill-dot"></span>LaTeX</div>
+    <div class="skill-badge"><span class="skill-dot"></span>R Studio</div>
+    <div class="skill-badge"><span class="skill-dot"></span>PHP</div>
+    <div class="skill-badge"><span class="skill-dot"></span>SQL</div>
+    <div class="skill-badge"><span class="skill-dot"></span>Git</div>
+    <div class="skill-badge"><span class="skill-dot"></span>Linux</div>
+    
+  </div>
+
+  <!-- QUOTE -->
+  <div class="dungeon-quote">
+    <p class="quote-text">
+      <strong>Entre matemáticas y programación encuentro la forma de desafiar límites y construir nuevas ideas. Me gusta empezar desde lo básico, enfrentar problemas complejos y transformarlos en soluciones con lógica y creatividad. Cada proyecto es parte de un proceso de evolución constante, donde aprender y mejorar es el verdadero objetivo.
+    </p>
+    <div class="quote-author">— Protocolo del Programador Absimal / v2.0.25</div>
+  </div>
+
+  <!-- CONTACT -->
+ <!-- CONTACT -->
+<div class="section-title">◈ Contacto</div>
+
+<div class="contact-row">
+  <a href="mailto:millonario182elpro@gmail.com" class="contact-btn">
+    📧 Enviar correo
+  </a>
+</div>
+
+<p class="email-text">millonario182elpro@gmail.com</p>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div class="footer-glyph">
+      Made with <span class="heartbeat">♥</span> desde las profundidades del vacío matemático
+    </div>
+    <br>
+    <div class="footer-glyph" style="margin-top:8px; font-size:0.55rem; opacity:0.5;">
+      ◆ ARIFURETA PROTOCOL · SCHWARZSCHILD RADIUS EXCEEDED · SINGULARITY ACHIEVED ◆
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════ STARFIELD ══════════════════
+const canvas = document.getElementById('starfield');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const stars = Array.from({ length: 250 }, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: Math.random() * 1.6 + 0.2,
+  speed: Math.random() * 0.3 + 0.05,
+  opacity: Math.random() * 0.7 + 0.2,
+  flicker: Math.random() * Math.PI * 2,
+  orange: Math.random() < 0.08
+}));
+
+// Gravitational particles spiraling into black hole
+const particles = Array.from({ length: 40 }, () => ({
+  angle: Math.random() * Math.PI * 2,
+  radius: Math.random() * 200 + 200,
+  speed: Math.random() * 0.005 + 0.002,
+  inSpeed: Math.random() * 0.4 + 0.1,
+  opacity: Math.random(),
+  size: Math.random() * 2 + 0.5
+}));
+
+let frame = 0;
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  const cx = canvas.width  / 2;
+  const cy = canvas.height / 2;
+
+  // Stars
+  stars.forEach(s => {
+    s.flicker += 0.02;
+    const alpha = s.opacity * (0.7 + 0.3 * Math.sin(s.flicker));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = s.orange
+      ? `rgba(255,160,60,${alpha})`
+      : `rgba(220,210,255,${alpha})`;
+    ctx.fill();
+    // Slow drift toward black hole
+    const dx = cx - s.x, dy = cy - s.y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if (dist > 120) {
+      s.x += (dx / dist) * s.speed * 0.05;
+      s.y += (dy / dist) * s.speed * 0.05;
+    } else {
+      s.x = Math.random() * canvas.width;
+      s.y = Math.random() * canvas.height;
+    }
+  });
+
+  // Orbital particles (accretion glow)
+  particles.forEach(p => {
+    p.angle += p.speed;
+    p.radius -= p.inSpeed;
+    if (p.radius < 100) {
+      p.radius = Math.random() * 200 + 180;
+      p.opacity = Math.random();
+      p.angle   = Math.random() * Math.PI * 2;
+    }
+    const px = cx + Math.cos(p.angle) * p.radius;
+    const py = cy + Math.sin(p.angle) * p.radius * 0.28;
+    const t  = 1 - (p.radius - 100) / 280;
+    const a  = p.opacity * t * 0.8;
+    ctx.beginPath();
+    ctx.arc(px, py, p.size, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(255,${Math.floor(80 + t*100)},0,${a})`;
+    ctx.fill();
+  });
+
+  frame++;
+  requestAnimationFrame(draw);
+}
+draw();
+
+// ══════════════════ PARALLAX ══════════════════
+document.addEventListener('mousemove', e => {
+  const dx = (e.clientX / window.innerWidth  - 0.5) * 12;
+  const dy = (e.clientY / window.innerHeight - 0.5) * 12;
+  document.querySelector('.blackhole-container').style.transform =
+    `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+});
+</script>
+</body>
+</html>
